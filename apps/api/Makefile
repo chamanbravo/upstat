@@ -1,11 +1,15 @@
 include .env
 
 APP_NAME = upstat
-MIGRATIONS_DIR ?= $(PWD)/database/migrations/sqlite
-ifeq ($(DB_type), postgres)
-    MIGRATIONS_DIR = $(PWD)/database/migrations/postgres
-else ifeq ($(DB_type), sqlite)
-    MIGRATIONS_DIR = $(PWD)/database/migrations/sqlite
+DB_TYPE ?= sqlite
+ifeq ($(strip $(DB_TYPE)),postgres)
+    MIGRATIONS_DIR ?= $(CURDIR)/database/migrations/postgres
+    MIGRATION_DRIVER = postgres
+    MIGRATION_DSN = $(strip $(POSTGRES_DSN))
+else
+    MIGRATIONS_DIR ?= $(CURDIR)/database/migrations/sqlite
+    MIGRATION_DRIVER = sqlite3
+    MIGRATION_DSN = upstat.db
 endif
 
 export POSTGRES_DSN
@@ -33,13 +37,13 @@ security:
 
 migrate.create:
 	@read -p "Enter migration name: " name; \
-	goose -dir $(MIGRATIONS_DIR) create $$name sql
+	goose -dir $(MIGRATIONS_DIR) create $name sql
 
 migrate.up:
-	goose -dir $(MIGRATIONS_DIR) postgres $(POSTGRES_DSN) up
+	goose -dir $(MIGRATIONS_DIR) $(MIGRATION_DRIVER) "$(MIGRATION_DSN)" up
 
 migrate.down:
-	goose -dir $(MIGRATIONS_DIR) postgres $(POSTGRES_DSN) down
+	goose -dir $(MIGRATIONS_DIR) $(MIGRATION_DRIVER) "$(MIGRATION_DSN)" down
 
 migrate.reset:
-	goose -dir $(MIGRATIONS_DIR) postgres $(POSTGRES_DSN) reset
+	goose -dir $(MIGRATIONS_DIR) $(MIGRATION_DRIVER) "$(MIGRATION_DSN)" reset
