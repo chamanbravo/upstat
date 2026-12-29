@@ -1,14 +1,26 @@
 package controllers
 
 import (
-	"fmt"
 	"strconv"
 
 	"github.com/chamanbravo/upstat/dto"
 	"github.com/chamanbravo/upstat/queries"
 	"github.com/chamanbravo/upstat/utils"
+	"github.com/chamanbravo/upstat/utils/alerts"
 	"github.com/gofiber/fiber/v2"
 )
+
+func validateNotificationChannel(channel *dto.NotificationCreateIn) map[string]string {
+	errors := utils.BodyValidator.Validate(channel)
+	if channel.Provider == "WxPusher" {
+		if !alerts.ValidWxPusherAlias(channel.Data.WxPusherAlias) || channel.Data.WebhookUrl != "" {
+			errors["message"] = "WxPusher requires a recipient alias only"
+		}
+	} else if channel.Data.WxPusherAlias != "" {
+		errors["message"] = "A recipient alias is only valid for WxPusher"
+	}
+	return errors
+}
 
 // @Tags Notifications
 // @Accept json
@@ -20,13 +32,12 @@ import (
 func CreateNotification(c *fiber.Ctx) error {
 	notificationChannel := new(dto.NotificationCreateIn)
 	if err := c.BodyParser(notificationChannel); err != nil {
-		fmt.Print(notificationChannel)
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
 			"message": err.Error(),
 		})
 	}
 
-	errors := utils.BodyValidator.Validate(notificationChannel)
+	errors := validateNotificationChannel(notificationChannel)
 	if len(errors) > 0 {
 		return c.Status(400).JSON(errors)
 	}
@@ -120,7 +131,7 @@ func UpdateNotificationChannel(c *fiber.Ctx) error {
 		})
 	}
 
-	errors := utils.BodyValidator.Validate(notificationChannel)
+	errors := validateNotificationChannel(notificationChannel)
 	if len(errors) > 0 {
 		return c.Status(400).JSON(errors)
 	}

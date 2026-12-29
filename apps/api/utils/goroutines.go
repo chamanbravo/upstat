@@ -132,6 +132,12 @@ func StartGoroutine(monitor *models.Monitor) {
                                                                         }
                                                                 }
 
+                                                                if v.Provider == "WxPusher" {
+                                                                        if err := alerts.SendWxPusherAlert(v.Data.WxPusherAlias, heartbeat.Status); err != nil {
+                                                                                log.Printf("Error sending WxPusher alert: %v", err)
+                                                                        }
+                                                                }
+
                                                                 if v.Provider == "Gotify" {
                                                                         gotifyMessage := alerts.NewGotifyAlert(heartbeat, monitor)
                                                                         jsonData, err := json.Marshal(gotifyMessage)

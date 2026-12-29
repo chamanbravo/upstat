@@ -126,19 +126,20 @@ type CertificateExpiryCountDown struct {
 }
 
 type NotificationData struct {
-        WebhookUrl string `json:"webhookUrl"`
+        WebhookUrl    string `json:"webhookUrl"`
+        WxPusherAlias string `json:"wxPusherAlias,omitempty"`
 }
 
 type NotificationCreateIn struct {
         Name     string           `json:"name" validate:"required"`
-        Provider string           `json:"provider" validate:"oneof=Discord Slack Telegram Ntfy Gotify"`
+        Provider string           `json:"provider" validate:"oneof=Discord Slack Telegram Ntfy Gotify WxPusher"`
         Data     NotificationData `json:"data"`
 }
 
 type NotificationItem struct {
         ID       string `json:"id"`
         Name     string `json:"name" validate:"required"`
-        Provider string `json:"provider" validate:"oneof=Discord Slack Telegram Ntfy Gotify"`
+        Provider string `json:"provider" validate:"oneof=Discord Slack Telegram Ntfy Gotify WxPusher"`
 }
 
 type NotificationListOut struct {

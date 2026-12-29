@@ -1369,6 +1369,7 @@ export interface components {
         };
         NotificationData: {
             webhookUrl?: string;
+            wxPusherAlias?: string;
         };
         NotificationItem: {
             id?: string;

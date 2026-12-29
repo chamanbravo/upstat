@@ -1455,6 +1455,9 @@
         "properties": {
           "webhookUrl": {
             "type": "string"
+          },
+          "wxPusherAlias": {
+            "type": "string"
           }
         }
       },

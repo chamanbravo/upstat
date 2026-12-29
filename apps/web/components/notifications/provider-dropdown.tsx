@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { CaretSortIcon } from "@radix-ui/react-icons";
 
-const providers = ["Discord", "Slack", "Telegram", "Ntfy", "Gotify"];
+const providers = ["Discord", "Slack", "Telegram", "Ntfy", "Gotify", "WxPusher"];
 
 interface Props {
   provider: string;
