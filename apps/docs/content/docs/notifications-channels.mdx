@@ -3,3 +3,16 @@ title: Notifications Channels
 ---
 
 🚧 docs wip 🚧
+
+## WxPusher
+
+Use Simple Push to send a status alert to one recipient. The recipient's token belongs on the Upstat API server.
+
+1. Obtain a personal Simple Push token in WxPusher. Choose a non-sensitive recipient alias such as `OPS`. Use 1–32 uppercase letters or digits, starting with a letter.
+2. Set `UPSTAT_WXPUSHER_SPT_OPS` to that token in the API process environment using your deployment's secret manager. Replace `OPS` with your alias. Restart the API after adding or rotating a token.
+3. In **Notifications**, create a channel, choose **WxPusher**, give it a name and enter only `OPS` as the recipient alias. Never paste the token into the form.
+4. Select the channel under **Notifications** when creating or editing a monitor.
+
+Aliases are visible to users who can edit a channel. Only configure recipients that these users may notify. The API looks up the token when sending, so saving the channel does not verify the recipient.
+
+Upstat can alert on the first observation and on changes between UP and DOWN. Each message contains only a fixed status. Open Upstat to identify the affected monitor and inspect its details.

@@ -1461,6 +1461,9 @@ const docTemplate = `
         "properties": {
           "webhookUrl": {
             "type": "string"
+          },
+          "wxPusherAlias": {
+            "type": "string"
           }
         }
       },

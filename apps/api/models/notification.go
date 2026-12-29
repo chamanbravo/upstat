@@ -1,7 +1,8 @@
 package models
 
 type NotificationData struct {
-	WebhookUrl string `json:"webhookUrl"`
+	WebhookUrl    string `json:"webhookUrl"`
+	WxPusherAlias string `json:"wxPusherAlias,omitempty"`
 }
 
 type Notification struct {

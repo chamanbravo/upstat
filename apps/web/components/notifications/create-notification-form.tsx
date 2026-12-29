@@ -21,16 +21,26 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { clientFetch } from "@/lib/api/clientFetch";
 
-const NotificationFormSchema = z.object({
-  name: z
-    .string({ required_error: "This field may not be blank." })
-    .min(2, { message: "This field may not be blank." }),
-  webhookUrl: z
-    .string({ required_error: "This field may not be blank." })
-    .min(8, { message: "This field may not be blank." }),
-});
+const notificationFormSchema = (provider: string) =>
+  z.object({
+    name: z
+      .string({ required_error: "This field may not be blank." })
+      .min(2, { message: "This field may not be blank." }),
+    webhookUrl:
+      provider === "WxPusher"
+        ? z.string().optional()
+        : z
+            .string({ required_error: "This field may not be blank." })
+            .min(8, { message: "This field may not be blank." }),
+    wxPusherAlias:
+      provider === "WxPusher"
+        ? z.string().regex(/^[A-Z][A-Z0-9]{0,31}$/, {
+            message: "Use 1–32 uppercase letters or digits, starting with a letter.",
+          })
+        : z.string().optional(),
+  });
 
-type NotificationFormValues = z.infer<typeof NotificationFormSchema>;
+type NotificationFormValues = z.infer<ReturnType<typeof notificationFormSchema>>;
 
 interface Props {
   defaultValues?: any;
@@ -45,10 +55,11 @@ export default function CreateNotificationForm({ defaultValues }: Props) {
   );
 
   const form = useForm<NotificationFormValues>({
-    resolver: zodResolver(NotificationFormSchema),
+    resolver: zodResolver(notificationFormSchema(provider)),
     defaultValues: {
       name: defaultValues?.name,
-      webhookUrl: defaultValues?.data.webhookUrl,
+      webhookUrl: defaultValues?.data?.webhookUrl ?? "",
+      wxPusherAlias: defaultValues?.data?.wxPusherAlias ?? "",
     },
   });
 
@@ -64,9 +75,10 @@ export default function CreateNotificationForm({ defaultValues }: Props) {
           body: JSON.stringify({
             name: formData.name,
             provider: provider,
-            data: {
-              webhookUrl: formData.webhookUrl,
-            },
+            data:
+              provider === "WxPusher"
+                ? { wxPusherAlias: formData.wxPusherAlias }
+                : { webhookUrl: formData.webhookUrl },
           }),
         }
       );
@@ -118,6 +130,26 @@ export default function CreateNotificationForm({ defaultValues }: Props) {
               </FormItem>
             )}
           />
+          {provider === "WxPusher" && (
+            <FormField
+              control={form.control}
+              name="wxPusherAlias"
+              render={({ field }) => (
+                <FormItem className="space-y-1">
+                  <FormLabel>Recipient alias</FormLabel>
+                  <FormControl>
+                    <Input placeholder="OPS" autoComplete="off" {...field} />
+                  </FormControl>
+                  <FormDescription>
+                    Enter only the alias, never a token. For OPS, set the Simple
+                    Push token in <code>UPSTAT_WXPUSHER_SPT_OPS</code> on the
+                    API server. Only the monitor status is sent.
+                  </FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+          )}
           {provider === "Discord" && (
             <FormField
               control={form.control}
